@@ -1,69 +1,91 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useCallback, useRef, useState } from "react";
+import { DiveCanvas, type DiveState } from "@/components/dive/DiveCanvas";
+import { DiveInterface } from "@/components/dive/DiveInterface";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { gsap, useGSAP } from "@/components/animations/useGsap";
+import { prefersReducedMotion } from "@/components/animations/animationConfig";
+import { AboutSection } from "@/components/sections/AboutSection";
+import { PhilosophySection } from "@/components/sections/PhilosophySection";
+import { SectorsSection } from "@/components/sections/SectorsSection";
+import { PortfolioSection } from "@/components/sections/PortfolioSection";
+import { FutureSection } from "@/components/sections/FutureSection";
+import { ContactSection } from "@/components/sections/ContactSection";
+import { Footer } from "@/components/layout/Footer";
+
+export default function HomePage() {
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [isReady, setIsReady] = useState(false);
+  const [diveState, setDiveState] = useState<DiveState>({
+    t: 4.1,
+    speed: 0.085,
+    hasInteracted: false,
+  });
+
+  const pushRef = useRef<((amount: number) => void) | null>(null);
+  const heroRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion() || !heroRef.current) return;
+
+      gsap.to(heroRef.current, {
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: "top top",
+          end: "+=1500",
+          pin: true,
+          scrub: true,
+        },
+      });
+    },
+    { scope: heroRef }
+  );
+
+  const handleReady = useCallback(() => {
+    setIsReady(true);
+  }, []);
+
+  const handleNextCardClick = useCallback(() => {
+    pushRef.current?.(1.5);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex min-h-screen flex-col bg-[#070D20] text-[#F5F5F2]">
+      <ScrollProgress />
+
+      {/* Top 100svh Endless Dive Intro Hero (Pinned during initial scroll) */}
+      <section
+        id="home"
+        ref={heroRef}
+        className="relative z-10 h-[100svh] w-full overflow-hidden bg-[#070D20]"
+      >
+        <DiveCanvas
+          onLoadProgress={setLoadProgress}
+          onReady={handleReady}
+          onStateChange={setDiveState}
+          pushRef={pushRef}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <DiveInterface
+          loadProgress={loadProgress}
+          isReady={isReady}
+          diveState={diveState}
+          onNextCardClick={handleNextCardClick}
+        />
+      </section>
+
+      {/* Main I3 Group Sections */}
+      <main className="relative z-30 flex-1 bg-[#070D20]">
+        <AboutSection />
+        <PhilosophySection />
+        <SectorsSection />
+        <PortfolioSection />
+        <FutureSection />
+        <ContactSection />
       </main>
+
+      <Footer />
     </div>
   );
 }
